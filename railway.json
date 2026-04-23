@@ -1,0 +1,17 @@
+{
+  "buildCommand": "pip install -r requirements.txt",
+  "startCommand": "python main.py",
+  "env": {
+    "SILICONFLOW_API_KEY": {
+      "description": "硅基流动API Key"
+    },
+    "MODEL": {
+      "description": "模型名称",
+      "default": "Qwen/Qwen2.5-7B-Instruct"
+    },
+    "PORT": {
+      "description": "端口",
+      "default": "3000"
+    }
+  }
+}
