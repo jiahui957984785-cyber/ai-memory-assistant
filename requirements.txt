@@ -1,0 +1,30 @@
+# AI记忆系统 - 依赖清单
+# 安装: pip install -r requirements.txt
+
+# ========== Web服务 ==========
+flask>=3.0.0          # Web服务（Railway部署需要）
+
+# ========== 核心 ==========
+openai>=1.0.0          # OpenAI API
+redis>=5.0.0           # Redis客户端
+fakeredis>=2.20.0     # 本地Redis模拟
+chromadb>=0.4.0       # 向量数据库
+
+# ========== Telegram ==========
+telethon>=1.35.0      # Telegram客户端
+
+# ========== AI框架 ==========
+langchain>=0.1.0      # Agent框架
+langchain-core>=0.1.0
+langchain-openai>=0.0.5
+
+# ========== IoT/串口 ==========
+pyserial>=3.5         # 串口通信
+
+# ========== 工具 ==========
+python-dotenv>=1.0.0  # 环境变量
+requests>=2.31.0      # HTTP请求
+numpy>=1.26.0         # 数值计算
+
+# ========== 开发 ==========
+pytest>=8.0.0         # 测试

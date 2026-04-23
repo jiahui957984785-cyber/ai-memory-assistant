@@ -1,0 +1,29 @@
+# 忽略配置文件（包含API Key）
+config.py
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+
+# IDE
+.vscode/
+.idea/
+
+# 数据
+*.rdb
+*.aof
+chroma_db/
+data/
+logs/
+
+# 临时文件
+*.log
+*.tmp
+.DS_Store
+
+# Session文件
+*.session

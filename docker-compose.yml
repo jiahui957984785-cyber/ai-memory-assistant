@@ -1,0 +1,91 @@
+# Docker Compose 配置
+# 用于一键部署AI助手系统
+
+version: '3.8'
+
+services:
+  # ========== AI助手主服务 ==========
+  ai-assistant:
+    build: .
+    container_name: ai-assistant
+    ports:
+      - "3000:3000"      # HTTP端口
+      - "6379:6379"      # Redis端口（仅开发用）
+    environment:
+      # LLM配置
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - MODEL=gpt-3.5-turbo
+      
+      # Redis配置
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - USE_FAKE_REDIS=false
+      
+      # ChromaDB配置
+      - CHROMA_PATH=/app/chroma_db
+      - USE_CHROMA=true
+      
+      # Telegram配置
+      - TELEGRAM_API_ID=${TELEGRAM_API_ID}
+      - TELEGRAM_API_HASH=${TELEGRAM_API_HASH}
+      - TELEGRAM_SESSION=telegram_session
+      
+      # IoT配置
+      - SERIAL_PORT=${SERIAL_PORT:-COM10}
+      - SERIAL_BAUDRATE=115200
+      
+    volumes:
+      # 持久化数据
+      - ./data:/app/data
+      - ./chroma_db:/app/chroma_db
+      - ./logs:/app/logs
+      - ./config.py:/app/config.py:ro
+      
+    depends_on:
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - ai-network
+
+  # ========== Redis缓存服务 ==========
+  redis:
+    image: redis:7-alpine
+    container_name: ai-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    command: redis-server --appendonly yes
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+    restart: unless-stopped
+    networks:
+      - ai-network
+
+  # ========== 可选：Redis Commander (Web管理界面) ==========
+  redis-commander:
+    image: rediscommander/redis-commander:latest
+    container_name: ai-redis-commander
+    environment:
+      - REDIS_HOSTS=local:redis:6379
+    ports:
+      - "8081:8081"
+    depends_on:
+      - redis
+    restart: unless-stopped
+    networks:
+      - ai-network
+    profiles:
+      - tools  # 使用 docker-compose --profile tools 启动
+
+networks:
+  ai-network:
+    driver: bridge
+
+volumes:
+  redis_data:
+    driver: local
